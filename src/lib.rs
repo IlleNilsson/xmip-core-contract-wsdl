@@ -17,24 +17,40 @@
 //! service, and `OrderService/OrdersPort` to that port or endpoint of it.
 //! The XML Schema the messages are typed by is `xmip-core-contract-xml-schema`,
 //! and holding a description's `types` section to it is the next layer here.
+//!
+//! **Built with its `declaration` feature alone** the crate is
+//! [`declaration`], what a Location naming it is configured with and the
+//! name a Validate step names it by, and none of the code above, which is
+//! behind the default feature: what the surfaces' library carries (ADR-0064,
+//! amendment 2026-11-26).
 
+#[cfg(feature = "declaration")]
+pub mod declaration;
+
+#[cfg(feature = "default")]
 pub mod definitions;
 
+#[cfg(feature = "default")]
 use contract::{
     Contract, ContractDescriptor, ContractError, ContractFactory, ContractId, ValidationIssue,
     ValidationResult,
 };
+#[cfg(feature = "default")]
 use definitions::Definitions;
+#[cfg(feature = "default")]
 use stream::Stream;
-use xcore::settings::{Applies, Kind, Presence, Setting, Settings};
+#[cfg(feature = "default")]
+use xcore::settings::Settings;
 
 /// The bound service, and optionally its port or endpoint.
+#[cfg(feature = "default")]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Service {
     pub name: String,
     pub port: Option<String>,
 }
 
+#[cfg(feature = "default")]
 impl Service {
     /// `OrderService` or `OrderService/OrdersPort`.
     ///
@@ -66,11 +82,13 @@ impl Service {
 }
 
 /// The WSDL contract, bare or bound to a service.
+#[cfg(feature = "default")]
 pub struct Wsdl {
     descriptor: ContractDescriptor,
     service: Option<Service>,
 }
 
+#[cfg(feature = "default")]
 impl Wsdl {
     /// A sound description, of any services.
     #[must_use]
@@ -97,12 +115,14 @@ impl Wsdl {
     }
 }
 
+#[cfg(feature = "default")]
 impl Default for Wsdl {
     fn default() -> Self {
         Self::new()
     }
 }
 
+#[cfg(feature = "default")]
 fn descriptor(id: &str) -> ContractDescriptor {
     ContractDescriptor {
         id: ContractId(id.to_string()),
@@ -111,6 +131,7 @@ fn descriptor(id: &str) -> ContractDescriptor {
     }
 }
 
+#[cfg(feature = "default")]
 impl Contract for Wsdl {
     fn descriptor(&self) -> &ContractDescriptor {
         &self.descriptor
@@ -190,15 +211,17 @@ impl Contract for Wsdl {
 /// Loads the contract a Location names: an empty reference is the bare
 /// contract, anything else a service, `OrderService` or
 /// `OrderService/OrdersPort`.
+#[cfg(feature = "default")]
 pub struct WsdlFactory;
 
+#[cfg(feature = "default")]
 impl ContractFactory for WsdlFactory {
     fn technology(&self) -> &'static str {
-        "wsdl"
+        declaration::NAME
     }
 
     fn settings(&self) -> &'static Settings {
-        SETTINGS
+        declaration::SETTINGS
     }
 
     fn load(&self, reference: &str) -> Result<Box<dyn Contract>, ContractError> {
@@ -208,18 +231,6 @@ impl ContractFactory for WsdlFactory {
         Ok(Box::new(Wsdl::of(Service::parse(reference)?)))
     }
 }
-
-/// What a Location gives this contract (ADR-0064, amendment 2026-09-26).
-const SETTINGS: &Settings = &Settings {
-    technology: env!("CARGO_PKG_NAME"),
-    settings: &[Setting {
-        name: "reference",
-        kind: Kind::Text,
-        presence: Presence::Optional,
-        meaning: "The service, OrderService or OrderService/OrdersPort, it must define.",
-        applies: Applies::Both,
-    }],
-};
 
 #[cfg(test)]
 mod tests {
@@ -308,6 +319,8 @@ mod tests {
 
     #[test]
     fn wsdl_declares_its_settings_and_reads_through_them() {
+        use declaration::SETTINGS;
+        use xcore::settings::Applies;
         assert!(SETTINGS.problems().is_empty(), "{:?}", SETTINGS.problems());
         let given = |name: &str, value: &str| {
             (
