@@ -1,6 +1,6 @@
 # xmip-core-contract-wsdl
 
-WSDL content contract: a sound service description always, 1.1 or 2.0, every reference landing; defining a bound service and port when a Location names one. A technology of [xmip-core-contract](https://github.com/IlleNilsson/xmip-core-contract).
+WSDL content contract: a sound service description always, 1.1 or 2.0, every reference landing; defining a bound service and port when a Location names one. A technology of [xmip-core-contract](https://github.com/xmip-io/xmip-core-contract).
 
 ## The declaration
 
@@ -21,4 +21,4 @@ the declaration builds nothing the contract capability does not.
 ## Verification
 
 The included workflow is manual-only and calls the versioned shared workflow at
-`IlleNilsson/.github@v1`.
+`xmip-io/.github@v1`.

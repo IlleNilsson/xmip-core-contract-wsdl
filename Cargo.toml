@@ -3,7 +3,7 @@ name = "xmip-core-contract-wsdl"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-contract-wsdl"
+repository = "https://github.com/xmip-io/xmip-core-contract-wsdl"
 description = "WSDL content contract: a sound service description always, 1.1 or 2.0, every reference landing; defining a bound service and port when a Location names one. A xmip-core-contract technology."
 publish.workspace = true
 
